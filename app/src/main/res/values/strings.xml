@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">TELEFONO</string>
+
+    <string-array name="paises_array">
+        <item>Honduras (504)</item>
+        <item>Guatemala (502)</item>
+        <item>El Salvador (503)</item>
+        <item>Nicaragua (505)</item>
+        <item>Costa Rica (506)</item>
+    </string-array>
+
+</resources>
