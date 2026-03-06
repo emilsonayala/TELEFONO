@@ -1,5 +1,6 @@
 package com.emilson.telefono;
 
+
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
@@ -31,28 +32,19 @@ public class ListaContactosActivity extends AppCompatActivity {
 
 
         txtBuscar.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
                 cargarDatos(s.toString());
             }
-            @Override
-            public void afterTextChanged(Editable s) {}
+            @Override public void afterTextChanged(Editable s) {}
         });
 
-
         listView.setOnItemClickListener((adp, view, i, l) -> {
-            listView.setItemChecked(i, true);
-            view.setSelected(true);
-
             Cursor c = (Cursor) adp.getItemAtPosition(i);
             idSel = c.getInt(0);
             nomSel = c.getString(2);
             telSel = c.getString(3);
             notaSel = c.getString(4);
-
-            Toast.makeText(this, "Seleccionado: " + nomSel, Toast.LENGTH_SHORT).show();
 
             new AlertDialog.Builder(this)
                     .setTitle("Acción")
@@ -65,20 +57,11 @@ public class ListaContactosActivity extends AppCompatActivity {
                         try {
                             Intent callIntent = new Intent(Intent.ACTION_CALL);
                             callIntent.setData(Uri.parse("tel:" + telSel));
-
                             if (androidx.core.app.ActivityCompat.checkSelfPermission(this,
-                                    android.Manifest.permission.CALL_PHONE) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                                    android.Manifest.permission.CALL_PHONE) == 0) {
                                 startActivity(callIntent);
                             }
-                            else
-                            {
-                                Toast.makeText(this, "Debe aceptar el permiso de Teléfono en Ajustes", Toast.LENGTH_LONG).show();
-                            }
-                        }
-                        catch (Exception e)
-                        {
-                            e.printStackTrace();
-                        }
+                        } catch (Exception e) { e.printStackTrace(); }
                     })
                     .setNegativeButton("No", null).show();
         });
@@ -89,7 +72,7 @@ public class ListaContactosActivity extends AppCompatActivity {
                 s.setType("text/plain");
                 s.putExtra(Intent.EXTRA_TEXT, "Contacto: " + nomSel + " Tel: " + telSel);
                 startActivity(Intent.createChooser(s, "Compartir con:"));
-            } else { Toast.makeText(this, "Seleccione un contacto", Toast.LENGTH_SHORT).show(); }
+            }
         });
 
         findViewById(R.id.btnEliminar).setOnClickListener(v -> {
@@ -97,7 +80,6 @@ public class ListaContactosActivity extends AppCompatActivity {
                 db.eliminar(idSel);
                 cargarDatos(txtBuscar.getText().toString());
                 idSel = -1;
-                Toast.makeText(this, "Eliminado", Toast.LENGTH_SHORT).show();
             }
         });
 
@@ -114,23 +96,21 @@ public class ListaContactosActivity extends AppCompatActivity {
 
         findViewById(R.id.btnAtrasLista).setOnClickListener(v -> finish());
     }
+    @Override
+    protected void onResume() {
+        super.onResume();
+        cargarDatos(txtBuscar.getText().toString());
+    }
 
     private void cargarDatos(String filtro) {
         Cursor cursor;
         if (filtro == null || filtro.isEmpty()) {
             cursor = db.obtenerTodos();
-        }
-        else
-        {
+        } else {
             cursor = db.getReadableDatabase().rawQuery(
                     "SELECT * FROM contactos WHERE nombre LIKE ?", new String[]{"%" + filtro + "%"});
         }
-
-        String[] de = {"nombre", "telefono"};
-        int[] a = {android.R.id.text1, android.R.id.text2};
-
         adapter = new ContactoAdapter(this, cursor, 0);
         listView.setAdapter(adapter);
     }
 }
-
